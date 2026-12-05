@@ -305,7 +305,7 @@ function RouteScreen({ route, account, onSignOut }: { route: Route; account: Acc
       {route.name === 'history' && <HistoryScreen />}
       {route.name === 'workoutDetail' && <WorkoutDetailScreen id={route.id} />}
       {route.name === 'exercises' && <ExercisesScreen />}
-      {route.name === 'exerciseDetail' && <ExerciseDetailScreen id={route.id} />}
+      {route.name === 'exerciseDetail' && <ExerciseDetailScreen id={route.id} tab={route.tab} />}
       {route.name === 'profile' && <ProfileScreen account={account} />}
       {route.name === 'measurement' && <MeasurementScreen id={route.id} />}
       {route.name === 'measureLog' && <LogMeasurementsScreen />}

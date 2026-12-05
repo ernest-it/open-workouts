@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { Exercise, SetKind } from '@open-workouts/shared';
+import { figureFor, type Exercise, type SetKind } from '@open-workouts/shared';
 import { useStore } from './state';
 import { Button, Chips, H2, SearchInput, Sheet, T, label, styles, useTheme } from './ui';
+import { FigureThumb } from './figure';
 
 export const KIND_LABEL: Record<SetKind, string> = { normal: '', warmup: 'W', drop: 'D', failure: 'F' };
 
@@ -18,9 +19,10 @@ export function SetBadge({ kind, text }: { kind: SetKind; text: string }) {
   );
 }
 
-/** Initials in a tinted circle, so long exercise lists are easier to scan. */
-export function ExerciseAvatar({ name }: { name: string }) {
+/** The exercise figure, or initials in a tinted circle, so long exercise lists are easier to scan. */
+export function ExerciseAvatar({ name, ex }: { name: string; ex?: Pick<Exercise, 'id' | 'name' | 'bodyPart'> }) {
   const t = useTheme();
+  if (ex && figureFor(ex)) return <FigureThumb ex={ex} />;
   const initials = name
     .replace(/\(.*?\)/g, '')
     .split(/\s+/)
@@ -75,7 +77,7 @@ export function ExercisePicker({
               style={({ pressed }) => [local.pickRow, pressed && { backgroundColor: t.surface2 }]}
               accessibilityRole="button"
             >
-              <ExerciseAvatar name={item.name} />
+              <ExerciseAvatar name={item.name} ex={item} />
               <View style={{ flex: 1 }}>
                 <T bold>{item.name}</T>
                 <T small muted>

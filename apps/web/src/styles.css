@@ -364,3 +364,21 @@ button.hero span span { opacity: 0.85; font-size: 0.9rem; }
 .measure-inputs { display: flex; gap: 0.5rem; }
 .measure-input { flex: 1; display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
 .measure-input input { width: 100%; min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Animated exercise figure on the How to tab. */
+.figure-card {
+  display: flex;
+  justify-content: center;
+}
+.figure {
+  border: 0;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  cursor: pointer;
+  line-height: 0;
+}
+.figure svg {
+  max-width: 100%;
+  height: auto;
+}

@@ -17,6 +17,8 @@ import { navigate } from '../router';
 import { usePrefs, useStore } from '../state';
 import { LineChart, Modal, formatDate, label, showWeight } from '../ui';
 import { useDialog } from '../dialog';
+import { MUSCLE_LABEL, figureFor, howToOf, musclesOf, type Exercise } from '@open-workouts/shared';
+import { ExerciseFigure } from '../figure';
 
 export function ExercisesPage({ id }: { id?: string }) {
   if (id) return <ExerciseDetail id={id} />;
@@ -187,7 +189,7 @@ function ExerciseDetail({ id }: { id: string }) {
       <div className="tabs">
         {(['records', 'history', 'charts', 'about'] as const).map((t) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {label(t)}
+            {t === 'about' ? 'How to' : label(t)}
           </button>
         ))}
       </div>
@@ -303,10 +305,57 @@ function ExerciseDetail({ id }: { id: string }) {
             <dt>Body part</dt>
             <dd>{label(ex.bodyPart)}</dd>
           </dl>
-          {ex.instructions ? <p className="notes">{ex.instructions}</p> : <p className="muted">No instructions.</p>}
+          {ex.instructions ? <p className="notes">{ex.instructions}</p> : !howToOf(ex.id) && <p className="muted">No instructions.</p>}
         </div>
       )}
+      {tab === 'about' && <HowTo ex={ex} />}
       {editing && <ExerciseForm id={ex.id} onClose={() => setEditing(false)} />}
     </div>
+  );
+}
+
+/** Muscles worked plus the built-in steps and form tips (custom exercises use their own instructions). */
+function HowTo({ ex }: { ex: Exercise }) {
+  const howTo = howToOf(ex.id);
+  const work = musclesOf(ex);
+  const names = (m: typeof work.primary) => m.map((x) => MUSCLE_LABEL[x]).join(', ');
+  return (
+    <>
+      {figureFor(ex) && (
+        <div className="card figure-card">
+          <ExerciseFigure ex={ex} />
+        </div>
+      )}
+      {work.primary.length > 0 && (
+        <div className="card">
+          <h3>Muscles worked</h3>
+          <p>
+            <strong>Main:</strong> {names(work.primary)}
+            {work.secondary.length > 0 && (
+              <>
+                <br />
+                <strong>Also:</strong> {names(work.secondary)}
+              </>
+            )}
+          </p>
+        </div>
+      )}
+      {howTo && (
+        <div className="card">
+          <h3>Steps</h3>
+          <ol>
+            {howTo.steps.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ol>
+          <h3>Form tips</h3>
+          <ul>
+            {howTo.tips.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }

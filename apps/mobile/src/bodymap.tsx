@@ -162,3 +162,30 @@ export function BodyHeatmap() {
     </Card>
   );
 }
+
+/** Front and back figures with the muscles an exercise works: primary strong, secondary light. */
+export function MuscleFigures({ primary, secondary, height = 170 }: { primary: Muscle[]; secondary: Muscle[]; height?: number }) {
+  const t = useTheme();
+  const idle = mix(t.surface2, t.text, 0.12);
+  const strong = t.dark ? t.accent : t.accentText;
+  const light = mix(t.surface2, t.accent, t.dark ? 0.4 : 0.45);
+  const fill = (m: Muscle) => (primary.includes(m) ? strong : secondary.includes(m) ? light : idle);
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'center' }} accessible accessibilityLabel={`Works ${[...primary, ...secondary].map((m) => MUSCLE_LABEL[m]).join(', ') || 'no specific muscles'}`}>
+      {(['Front', 'Back'] as const).map((side) => (
+        <View key={side} style={{ alignItems: 'center', flex: 1 }}>
+          <Svg width="100%" height={height} viewBox="0 0 100 210">
+            <Figure parts={side === 'Front' ? FRONT : BACK} fill={fill} />
+          </Svg>
+          <Text style={{ color: t.muted, fontSize: 11, fontWeight: '700' }}>{side.toUpperCase()}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Legend swatches matching MuscleFigures. */
+export function useMuscleColors() {
+  const t = useTheme();
+  return { strong: t.dark ? t.accent : t.accentText, light: mix(t.surface2, t.accent, t.dark ? 0.4 : 0.45) };
+}

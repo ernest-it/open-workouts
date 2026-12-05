@@ -394,6 +394,7 @@ function ExerciseBlock({
             ) : null}
           </Text>
         </Pressable>
+        <IconButton name="information-circle-outline" label={`How to do ${ex.name}`} onPress={() => nav.push({ name: 'exerciseDetail', id: ex.id, tab: 'howto' })} />
         {/* Plates only make sense for a loaded bar, not dumbbells, cables or machines. */}
         {lt === 'weight_reps' && (ex.equipment === 'barbell' || ex.equipment === 'smith_machine') && (
           <IconButton name="calculator-outline" label="Plate calculator" onPress={() => setPlates(true)} />

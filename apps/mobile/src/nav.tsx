@@ -9,7 +9,7 @@ export type Route =
   | { name: 'history' }
   | { name: 'workoutDetail'; id: string }
   | { name: 'exercises' }
-  | { name: 'exerciseDetail'; id: string }
+  | { name: 'exerciseDetail'; id: string; tab?: 'howto' }
   | { name: 'profile' }
   | { name: 'measurement'; id: string }
   | { name: 'measureLog' }

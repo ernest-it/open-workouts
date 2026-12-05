@@ -11,3 +11,5 @@ export * from './theme';
 export * from './templates';
 export * from './muscles';
 export * from './measurements';
+export * from './howto-data';
+export * from './figures';

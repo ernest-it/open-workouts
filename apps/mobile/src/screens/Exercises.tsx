@@ -22,6 +22,7 @@ import { ExerciseAvatar } from './Workout';
 import { HeaderActions } from '../ProfileButton';
 import { LineChart, RANGES, inRange, type Range } from '../chart';
 import { useDialog } from '../dialog';
+import { HowToPanel } from '../howto';
 
 export function ExercisesScreen() {
   const store = useStore();
@@ -65,7 +66,7 @@ export function ExercisesScreen() {
             accessibilityRole="button"
             style={({ pressed }) => [local.row, pressed && { backgroundColor: t.surface2 }]}
           >
-            <ExerciseAvatar name={item.name} />
+            <ExerciseAvatar name={item.name} ex={item} />
             <View style={{ flex: 1 }}>
               <T bold>{item.name}</T>
               <T small muted>
@@ -124,12 +125,14 @@ function NewExercise({ onClose }: { onClose: (created?: string) => void }) {
   );
 }
 
-export function ExerciseDetailScreen({ id }: { id: string }) {
+export function ExerciseDetailScreen({ id, tab: initialTab }: { id: string; tab?: 'howto' }) {
   const store = useStore();
   const prefs = usePrefs();
   const nav = useNav();
   const t = useTheme();
-  const [tab, setTab] = useState<'records' | 'history' | 'chart'>('records');
+  const [tab, setTab] = useState<'howto' | 'records' | 'history' | 'chart'>(
+    () => initialTab ?? (exerciseHistory(store.dataset, id).length ? 'records' : 'howto'),
+  );
   const [metric, setMetric] = useState<Metric>('best1RM');
   const [range, setRange] = useState<Range>('3m');
   const ex = store.get('exercises', id);
@@ -157,6 +160,7 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
       <View style={{ marginVertical: 6 }}>
         <Segmented
           options={[
+            { value: 'howto' as const, label: 'How to' },
             { value: 'records' as const, label: 'Records' },
             { value: 'history' as const, label: 'History' },
             { value: 'chart' as const, label: 'Chart' },
@@ -173,6 +177,7 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
           </T>
         </View>
       ) : null}
+      {tab === 'howto' && <HowToPanel ex={ex} />}
       {tab === 'records' && (
         <Card>
           {weighted ? (
