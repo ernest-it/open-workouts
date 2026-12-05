@@ -136,15 +136,16 @@ export function SettingsScreen({ account, onSignOut }: { account: Account; onSig
       void store.sync().catch(() => {});
       const n = r.summary.newExercises.length;
       const dup = r.summary.alreadyLogged;
+      const fixed = r.summary.fixedExercises.length;
       void dialog.alert(
-        r.summary.workouts ? 'Import complete' : 'Nothing new to import',
-        r.summary.workouts
+        r.summary.workouts ? 'Import complete' : fixed ? 'Exercises updated' : 'Nothing new to import',
+        (r.summary.workouts
           ? `${plural(r.summary.workouts, 'workout')} and ${plural(r.summary.sets, 'set')} imported${n ? `, plus ${plural(n, 'new exercise')}` : ''}.${dup ? ` Skipped ${plural(dup, 'workout')} you already have.` : ''}`
           : dup
             ? dup === 1
               ? 'The workout in this file is already logged.'
               : `All ${dup} workouts in this file are already logged.`
-            : 'No workouts found in this file.',
+            : 'No workouts found in this file.') + (fixed ? ` Added a weight field to ${plural(fixed, 'exercise')} from an earlier import.` : ''),
       );
     } catch (e) {
       void dialog.alert(

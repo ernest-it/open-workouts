@@ -39,7 +39,15 @@ export interface StrongImportOptions {
 
 export interface StrongImportResult {
   changes: Required<Pick<ChangeSet, 'exercises' | 'workouts' | 'workoutExercises' | 'sets'>>;
-  summary: { workouts: number; sets: number; newExercises: string[]; skippedRows: number; alreadyLogged: number };
+  summary: {
+    workouts: number;
+    sets: number;
+    newExercises: string[];
+    /** Exercises from an earlier import whose type was corrected (reps only, now with a weight). */
+    fixedExercises: string[];
+    skippedRows: number;
+    alreadyLogged: number;
+  };
 }
 
 const HEADER_ALIASES: Record<string, string> = {
@@ -137,7 +145,7 @@ export function importStrongCsv(text: string, opts: StrongImportOptions): Strong
   const now = opts.now ?? Date.now();
   const result: StrongImportResult = {
     changes: { exercises: [], workouts: [], workoutExercises: [], sets: [] },
-    summary: { workouts: 0, sets: 0, newExercises: [], skippedRows: 0, alreadyLogged: 0 },
+    summary: { workouts: 0, sets: 0, newExercises: [], fixedExercises: [], skippedRows: 0, alreadyLogged: 0 },
   };
   if (rows.length < 2) return result;
 
@@ -168,6 +176,36 @@ export function importStrongCsv(text: string, opts: StrongImportOptions): Strong
   const customByKey = new Map<string, Exercise>();
   for (const e of opts.existingExercises ?? []) {
     if (!e.deletedAt) customByKey.set(exerciseNameKey(e.name), e);
+  }
+
+  // What each exercise logs, judged from all of its rows. The first row alone is not
+  // enough: a bodyweight warm-up before the loaded sets would make it "reps only".
+  // Strong writes a weight that was left empty as "0.0" but a weight the exercise
+  // does not have as "0", so "0.0" beside some reps also means there is a weight field.
+  const hints = new Map<string, { hasWeight: boolean; hasDistance: boolean; hasDuration: boolean }>();
+  for (const r of rows.slice(1)) {
+    const exName = col(r, 'exerciseName').trim();
+    const order = col(r, 'setOrder').trim();
+    if (!exName || order.toLowerCase() === 'note' || setKindFromOrder(order || '1') == null) continue;
+    const key = exerciseNameKey(exName);
+    const h = hints.get(key) ?? { hasWeight: false, hasDistance: false, hasDuration: false };
+    const weightText = col(r, 'weight').trim();
+    if (num(weightText) || (/^0+[.,]0+$/.test(weightText) && num(col(r, 'reps')))) h.hasWeight = true;
+    if (num(col(r, 'distance'))) h.hasDistance = true;
+    if (num(col(r, 'seconds'))) h.hasDuration = true;
+    hints.set(key, h);
+  }
+
+  // An earlier import may have guessed "reps only" for an exercise that does have a weight.
+  for (const [key, h] of hints) {
+    const ex = customByKey.get(key);
+    if (!ex || !ex.id.startsWith('strong-ex-') || ex.logType !== 'reps' || findBuiltinByName(ex.name)) continue;
+    const { logType } = guessExerciseShape(ex.name, h);
+    if (logType === 'reps') continue;
+    const fixed: Exercise = { ...ex, logType, updatedAt: now };
+    customByKey.set(key, fixed);
+    result.changes.exercises.push(fixed);
+    result.summary.fixedExercises.push(ex.name);
   }
 
   const loggedKey = (name: string, startedAt: number) => `${name.trim().toLowerCase()}|${Math.round(startedAt / 60_000)}`;
@@ -225,11 +263,7 @@ export function importStrongCsv(text: string, opts: StrongImportOptions): Strong
     const distanceRaw = num(col(r, 'distance'));
     const seconds = num(col(r, 'seconds'));
     if (!exerciseId) {
-      const shape = guessExerciseShape(exName, {
-        hasWeight: weightRaw != null && weightRaw !== 0,
-        hasDistance: distanceRaw != null && distanceRaw !== 0,
-        hasDuration: seconds != null && seconds !== 0,
-      });
+      const shape = guessExerciseShape(exName, hints.get(key));
       const ex: Exercise = {
         id: `strong-ex-${fnv1a(key)}`,
         name: exName,

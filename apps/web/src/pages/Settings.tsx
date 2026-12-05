@@ -45,7 +45,7 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
         return;
       }
       await store.sync().catch(() => {});
-      const r = await api<{ workouts: number; sets: number; newExercises: string[]; skippedRows: number; alreadyLogged: number }>(
+      const r = await api<{ workouts: number; sets: number; newExercises: string[]; fixedExercises?: string[]; skippedRows: number; alreadyLogged: number }>(
         `/api/v1/import/strong?weightUnit=${importUnit}&distanceUnit=${prefs.distanceUnit}&tzOffset=${new Date().getTimezoneOffset()}`,
         { method: 'POST', body: text, headers: { 'content-type': 'text/csv' } },
       );
@@ -57,7 +57,8 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
             ? 'Nothing new: every workout in this file is already logged.'
             : 'No workouts found in this file.') +
           (r.workouts && r.alreadyLogged ? ` Skipped ${plural(r.alreadyLogged, 'workout')} you already have.` : '') +
-          (r.newExercises.length ? ` Created ${plural(r.newExercises.length, 'custom exercise')}.` : ''),
+          (r.newExercises.length ? ` Created ${plural(r.newExercises.length, 'custom exercise')}.` : '') +
+          (r.fixedExercises?.length ? ` Added a weight field to ${plural(r.fixedExercises.length, 'exercise')} from an earlier import.` : ''),
       );
     } catch (e) {
       setMsg(`Import failed: ${(e as Error).message}`);
