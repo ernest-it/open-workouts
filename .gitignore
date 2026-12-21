@@ -1,8 +1,20 @@
 node_modules/
 dist/
 *.log
+# Secrets and local config, anywhere in the repo (not just apps/mobile)
 .env
-data/
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+# Local server data (SQLite). Anchored so a source folder named "data" is not swallowed.
+/data/
+apps/server/data/
 *.db
 *.db-wal
 *.db-shm
@@ -11,3 +23,4 @@ apps/mobile/ios/
 apps/mobile/android/
 .DS_Store
 coverage/
+*.tsbuildinfo

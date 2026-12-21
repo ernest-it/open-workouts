@@ -2,6 +2,14 @@
 **/dist
 .git
 data
+**/data
+**/.env
+**/.env.*
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.pem
+**/*.key
 apps/mobile
 docs
 deploy
