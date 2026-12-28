@@ -19,6 +19,7 @@ import { TemplateEditScreen } from './src/screens/TemplateEdit';
 import { LogMeasurementsScreen, MeasurementScreen } from './src/screens/Measurements';
 import { useNow } from './src/screens/ActiveWorkout';
 import { useRest, useRestWatcher } from './src/rest';
+import { useThemedAppIcon } from './src/appIcon';
 import { formatDuration } from '@open-workouts/shared';
 
 export default function App() {
@@ -28,6 +29,8 @@ export default function App() {
   useEffect(() => {
     void loadAccount().then(setAccount);
   }, []);
+
+  useThemedAppIcon();
 
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -214,14 +217,17 @@ function Main({ account, onSignOut }: { account: Account; onSignOut: () => void 
         ))}
       </SafeAreaView>
       {showMiniBar && active && (
-        <WorkoutMiniBar
-          name={active.name}
-          startedAt={active.startedAt}
-          onPress={() => {
-            setStacks((st) => ({ ...st, workout: ROOTS.workout }));
-            go('workout');
-          }}
-        />
+        // Painted like the screen above it; otherwise the window colour shows around the bar.
+        <View style={{ backgroundColor: t.bg }}>
+          <WorkoutMiniBar
+            name={active.name}
+            startedAt={active.startedAt}
+            onPress={() => {
+              setStacks((st) => ({ ...st, workout: ROOTS.workout }));
+              go('workout');
+            }}
+          />
+        </View>
       )}
       <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.tabBar, { backgroundColor: t.surface, borderColor: t.border }]}>
         {TABS.map((x) => {

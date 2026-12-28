@@ -51,6 +51,74 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#2ee6a6"
         }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Ember",
+            "ios": "./assets/icons/icon-ember.png",
+            "android": {
+              "foregroundImage": "./assets/icons/foreground-ember.png",
+              "backgroundImage": "./assets/android-icon-background.png",
+              "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Volt",
+            "ios": "./assets/icons/icon-volt.png",
+            "android": {
+              "foregroundImage": "./assets/icons/foreground-volt.png",
+              "backgroundImage": "./assets/android-icon-background.png",
+              "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Grape",
+            "ios": "./assets/icons/icon-grape.png",
+            "android": {
+              "foregroundImage": "./assets/icons/foreground-grape.png",
+              "backgroundImage": "./assets/android-icon-background.png",
+              "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Rose",
+            "ios": "./assets/icons/icon-rose.png",
+            "android": {
+              "foregroundImage": "./assets/icons/foreground-rose.png",
+              "backgroundImage": "./assets/android-icon-background.png",
+              "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Sun",
+            "ios": "./assets/icons/icon-sun.png",
+            "android": {
+              "foregroundImage": "./assets/icons/foreground-sun.png",
+              "backgroundImage": "./assets/android-icon-background.png",
+              "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Ocean",
+            "ios": "./assets/icons/icon-ocean.png",
+            "android": {
+              "foregroundImage": "./assets/icons/foreground-ocean.png",
+              "backgroundImage": "./assets/android-icon-background.png",
+              "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+          },
+          {
+            "name": "Mono",
+            "ios": "./assets/icons/icon-mono.png",
+            "android": {
+              "foregroundImage": "./assets/icons/foreground-mono.png",
+              "backgroundImage": "./assets/android-icon-background.png",
+              "monochromeImage": "./assets/android-icon-monochrome.png"
+            }
+          }
+        ]
       ]
     ]
   }
